@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // World-class per-user isolation: users can only read/write inside their own UID subtree.
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /nodes/{nodeId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      match /edges/{edgeId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      match /scanSessions/{scanId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      match /activityLog/{entryId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // Deny everything outside explicit user namespaces.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

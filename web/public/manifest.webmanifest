@@ -1,0 +1,10 @@
+{
+  "name": "knowify.dev",
+  "short_name": "knowify",
+  "description": "Personal Knowledge Atlas — scan bookshelves, talk to Knowify, and morph your knowledge across graphs, timelines, trees, and maps.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050608",
+  "theme_color": "#050608",
+  "icons": []
+}
