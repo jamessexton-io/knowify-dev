@@ -107,4 +107,21 @@ describe('knowify-api tenancy, CRUD, Undo, capture, and Ask Knowify', () => {
     const afterUndo = await repo.getSnapshot('u1');
     expect(afterUndo.nodes.some((n) => n.title === 'Sapiens')).toBe(false);
   });
+
+  it('handles 10 concurrent mutations on the same UID without temp-file rename races or lost writes', async () => {
+    await repo.ensureUser('u_race', 'race@knowify.dev', 'Race');
+    const created = await Promise.all(
+      Array.from({ length: 10 }, (_, idx) =>
+        repo.createNode('u_race', {
+          type: 'note',
+          title: `Concurrent Note ${idx}`,
+        })
+      )
+    );
+    expect(created.length).toBe(10);
+    const snap = await repo.getSnapshot('u_race');
+    for (let idx = 0; idx < 10; idx++) {
+      expect(snap.nodes.some((n) => n.title === `Concurrent Note ${idx}`)).toBe(true);
+    }
+  });
 });
